@@ -6,12 +6,15 @@ public class NewMonoBehaviourScript : MonoBehaviour
     private Rigidbody2D rd;
     public float speed = 5f;
     public float jumpForce = 7f;
-
+    private Animator animator;
     private bool isGrouded;
+    private bool facingRight = true;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         rd = GetComponent<Rigidbody2D>();
+        animator = GetComponent<Animator>();
 
     }
 
@@ -19,8 +22,16 @@ public class NewMonoBehaviourScript : MonoBehaviour
     void Update()
     {
         float move = Input.GetAxis("Horizontal");
-
         rd.velocity = new Vector2(move * speed, rd.velocity.y);
+
+        float speedAnimation = Mathf.Abs(move);
+        animator.SetFloat("Speed", speedAnimation);
+
+        if (move > 0 && !facingRight){
+            Flip();
+        } else if (move < 0 && facingRight) {
+            Flip();
+        }
 
         //Salto
 
@@ -29,6 +40,8 @@ public class NewMonoBehaviourScript : MonoBehaviour
             rd.AddForce(Vector2.up * jumpForce, ForceMode2D.Impulse);
 
             isGrouded = false;
+
+            animator.SetBool("IsJump", true);
         }
         
     }
@@ -37,6 +50,7 @@ public class NewMonoBehaviourScript : MonoBehaviour
 
         if(collision.gameObject.CompareTag("Ground")){
             isGrouded = true;
+            animator.SetBool("IsJump", false);
         }
 
     }
@@ -47,4 +61,13 @@ public class NewMonoBehaviourScript : MonoBehaviour
             isGrouded = false;
         }
     }
+
+    void Flip()
+    {
+        facingRight = !facingRight;
+        Vector3 scale = transform.localScale;
+        scale.x *= -1;
+        transform.localScale = scale;
+    }
+    
 }
